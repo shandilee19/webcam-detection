@@ -6,7 +6,7 @@ The detector counts visible person detections in each video frame. It is a frame
 
 ## Demo
 
-Add a screenshot of the running Streamlit app here before publishing.
+![People Count Studio screenshot](assets/app-screenshot.png)
 
 ## Features
 
