@@ -1,0 +1,15 @@
+# Python environments and generated files
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Dataset, training outputs, and model weights can be large
+data/
+runs/
+weights/
+*.pt
+
+# Local webcam snapshots
+assets/snapshots/*
+!assets/snapshots/.gitkeep
