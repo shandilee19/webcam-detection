@@ -9,6 +9,7 @@ data/
 runs/
 weights/
 *.pt
+!models/person_yolov8n.pt
 
 # Local webcam snapshots
 assets/snapshots/*

@@ -31,10 +31,10 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Obtain the dataset and trained weights separately; they are excluded from Git because of their size. Place the Roboflow YOLO-format dataset at `data/person/` and the selected trained model at:
+The custom YOLOv8n weights used by the app are included at `models/person_yolov8n.pt`. The Roboflow YOLO-format dataset remains excluded from Git; place it at `data/person/` if you want to train or evaluate locally.
 
 ```text
-runs/train/yolov8n_person/weights/best.pt
+models/person_yolov8n.pt
 ```
 
 Check `data/person/data.yaml` and its train/validation paths before training.
@@ -46,6 +46,16 @@ streamlit run app.py
 ```
 
 Open the local URL printed by Streamlit, start the webcam in the app, and allow camera access when prompted.
+
+## Deploy on Streamlit Community Cloud
+
+The app's custom YOLOv8n weights are included at `models/person_yolov8n.pt` so the hosted app can load them. Dataset files, training outputs, and other model weights remain excluded from Git.
+
+On Apple Silicon, the app uses MPS. On a hosted Linux server without MPS, it automatically uses CPU, so live inference may be slower. The app uses WebRTC with a public STUN server to connect to the browser camera.
+
+**Privacy:** In the hosted version, webcam frames are transmitted from the browser to the Streamlit server for inference. The app does not request audio. Use the hosted live demo only with informed consent; use the local app for private footage. Streamlit Community Cloud's local filesystem is temporary, so snapshots may not persist after a restart.
+
+To deploy, create or sign in to a Streamlit Community Cloud account, choose this GitHub repository and the `main` branch, set `app.py` as the entry point, and deploy. Keep the repository public or configure access as appropriate for the hosting plan.
 
 For the OpenCV webcam demo:
 

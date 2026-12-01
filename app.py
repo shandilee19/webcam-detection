@@ -13,9 +13,10 @@ from ultralytics import YOLO
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
-MODEL_PATH = PROJECT_DIR / "runs" / "train" / "yolov8n_person" / "weights" / "best.pt"
+MODEL_PATH = PROJECT_DIR / "models" / "person_yolov8n.pt"
 SNAPSHOT_DIR = PROJECT_DIR / "assets" / "snapshots"
 CSS_PATH = PROJECT_DIR / "assets" / "style.css"
+INFERENCE_DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 PINK_BGR = (174, 105, 244)
 INK_BGR = (66, 59, 74)
 
@@ -53,9 +54,9 @@ def make_video_callback(model: YOLO, stats: LiveStats):
         nonlocal last_frame_time
         image = frame.to_ndarray(format="bgr24")
 
-        # Serialize model calls so the MPS-backed model is not used concurrently.
+        # Serialize model calls because WebRTC may invoke callbacks concurrently.
         with stats.model_lock:
-            result = model.predict(image, device="mps", verbose=False)[0]
+            result = model.predict(image, device=INFERENCE_DEVICE, verbose=False)[0]
 
         people_count = len(result.boxes)
         annotated = image.copy()
@@ -132,12 +133,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if not torch.backends.mps.is_available():
-    st.error("Apple MPS is unavailable. Activate the project venv and check PyTorch MPS support.")
-    st.stop()
 if not MODEL_PATH.is_file():
     st.error(f"Custom model not found: {MODEL_PATH}")
     st.stop()
+
+if INFERENCE_DEVICE == "cpu":
+    st.info(
+        "Hosted inference runs on CPU. Webcam video is sent to this app server "
+        "for detection; only use the live demo with consenting participants."
+    )
 
 model = load_model(str(MODEL_PATH))
 if "live_stats" not in st.session_state:
@@ -151,6 +155,9 @@ webrtc_streamer(
     mode=WebRtcMode.SENDRECV,
     video_frame_callback=make_video_callback(model, stats),
     media_stream_constraints={"video": True, "audio": False},
+    rtc_configuration={
+        "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}],
+    },
     async_processing=True,
 )
 if st.button("Save a snapshot ✨"):
