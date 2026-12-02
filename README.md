@@ -53,6 +53,8 @@ The app's custom YOLOv8n weights are included at `models/person_yolov8n.pt` so t
 
 On Apple Silicon, the app uses MPS. On a hosted Linux server without MPS, it automatically uses CPU, so live inference may be slower. The app uses WebRTC with a public STUN server to connect to the browser camera.
 
+`packages.txt` installs the Linux runtime libraries needed by OpenCV on Streamlit Community Cloud. The standard `opencv-python` package is used so the local OpenCV webcam scripts retain GUI support.
+
 **Privacy:** In the hosted version, webcam frames are transmitted from the browser to the Streamlit server for inference. The app does not request audio. Use the hosted live demo only with informed consent; use the local app for private footage. Streamlit Community Cloud's local filesystem is temporary, so snapshots may not persist after a restart.
 
 To deploy, create or sign in to a Streamlit Community Cloud account, choose this GitHub repository and the `main` branch, set `app.py` as the entry point, and deploy. Keep the repository public or configure access as appropriate for the hosting plan.
